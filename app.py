@@ -1,4 +1,4 @@
-
+from models import Barang, TransaksiMasuk, TransaksiKeluar
 from flask import Flask, render_template, request, redirect, url_for, jsonify
 from database import koneksi_database, buat_tabel
 import sqlite3
@@ -214,8 +214,11 @@ def halaman_transaksi():
 # MENAMBAH TRANSAKSI
 # ==============================
 
+
 @app.route("/transaksi/tambah", methods=["POST"])
 def tambah_transaksi():
+    koneksi = None
+
     try:
         barang_id = int(request.form.get("barang_id", 0))
         jenis = request.form.get("jenis", "").strip()
@@ -236,25 +239,26 @@ def tambah_transaksi():
         ).fetchone()
 
         if barang is None:
-            koneksi.close()
             return "Barang tidak ditemukan.", 404
 
+        # Menggunakan konsep OOP
         stok_sekarang = barang["stok"]
-
-        if jenis == "keluar" and jumlah > stok_sekarang:
-            koneksi.close()
-            return "Stok tidak mencukupi untuk transaksi keluar.", 400
+        objek_barang = Barang(stok_sekarang)
 
         if jenis == "masuk":
-            stok_baru = stok_sekarang + jumlah
+            transaksi = TransaksiMasuk(objek_barang, jumlah)
         else:
-            stok_baru = stok_sekarang - jumlah
+            transaksi = TransaksiKeluar(objek_barang, jumlah)
 
+        stok_baru = transaksi.proses()
+
+        # Memperbarui stok barang
         koneksi.execute(
             "UPDATE barang SET stok = ? WHERE id = ?",
             (stok_baru, barang_id)
         )
 
+        # Menyimpan riwayat transaksi
         koneksi.execute("""
             INSERT INTO transaksi
             (barang_id, jenis, jumlah, keterangan)
@@ -262,15 +266,18 @@ def tambah_transaksi():
         """, (barang_id, jenis, jumlah, keterangan))
 
         koneksi.commit()
-        koneksi.close()
 
         return redirect(url_for("halaman_transaksi"))
 
-    except (ValueError, TypeError):
-        return "Data transaksi harus diisi dengan benar.", 400
+    except (ValueError, TypeError) as error:
+        return str(error), 400
 
     except sqlite3.Error:
         return "Terjadi kesalahan pada database.", 500
+
+    finally:
+        if koneksi is not None:
+            koneksi.close()
 
 # ==============================
 # PENANGANAN ERROR
