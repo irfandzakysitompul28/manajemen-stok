@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaksi - STOCKIFY</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">STOCKIFY</a>
+
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="/">Dashboard</a>
+            <a class="nav-link" href="/barang">Data Barang</a>
+            <a class="nav-link active" href="/transaksi">Transaksi</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Transaksi Barang</h2>
+        <p class="text-muted">Catat barang masuk dan barang keluar.</p>
+    </div>
+
+    <!-- FORM TRANSAKSI -->
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Tambah Transaksi</h5>
+        </div>
+
+        <div class="card-body">
+
+            {% if barang %}
+
+            <form action="/transaksi/tambah" method="POST">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Pilih Barang</label>
+                        <select name="barang_id" class="form-select" required>
+                            <option value="">-- Pilih Barang --</option>
+
+                            {% for item in barang %}
+                            <option value="{{ item.id }}">
+                                {{ item.kode_barang }} - {{ item.nama_barang }}
+                                (Stok: {{ item.stok }})
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Jenis Transaksi</label>
+                        <select name="jenis" class="form-select" required>
+                            <option value="">-- Pilih Jenis --</option>
+                            <option value="masuk">Barang Masuk</option>
+                            <option value="keluar">Barang Keluar</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Jumlah Barang</label>
+                        <input type="number" name="jumlah" class="form-control"
+                               min="1" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Keterangan</label>
+                        <input type="text" name="keterangan" class="form-control"
+                               placeholder="Contoh: Pembelian barang">
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn btn-primary mt-4">
+                    Simpan Transaksi
+                </button>
+
+            </form>
+
+            {% else %}
+
+            <p class="text-muted mb-0">
+                Belum ada barang. Tambahkan data barang terlebih dahulu.
+            </p>
+
+            <a href="/barang" class="btn btn-primary mt-3">
+                Tambah Barang
+            </a>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+
+    <!-- RIWAYAT TRANSAKSI -->
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Riwayat Transaksi</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Kode Barang</th>
+                            <th>Nama Barang</th>
+                            <th>Jenis</th>
+                            <th>Jumlah</th>
+                            <th>Tanggal</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in transaksi %}
+
+                        <tr>
+                            <td>{{ loop.index }}</td>
+
+                            <td>{{ item.kode_barang }}</td>
+
+                            <td>{{ item.nama_barang }}</td>
+
+                            <td>
+                                {% if item.jenis == 'masuk' %}
+                                <span class="badge bg-success">Barang Masuk</span>
+                                {% else %}
+                                <span class="badge bg-danger">Barang Keluar</span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ item.jumlah }}</td>
+
+                            <td>{{ item.tanggal }}</td>
+
+                            <td>{{ item.keterangan or '-' }}</td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                Belum ada riwayat transaksi.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<footer class="text-center text-muted py-4">
+    <small>© 2026 Sistem Manajemen Stok Barang</small>
+</footer>
+
+</body>
+</html>

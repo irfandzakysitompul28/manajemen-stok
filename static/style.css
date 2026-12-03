@@ -1,0 +1,96 @@
+
+body {
+    background-color: #f4f7fb;
+    font-family: Arial, sans-serif;
+    color: #263238;
+}
+
+/* Navbar */
+.navbar {
+    padding: 15px 0;
+}
+
+.navbar-brand {
+    letter-spacing: 1px;
+    font-size: 22px;
+}
+
+.nav-link {
+    margin-left: 12px;
+}
+
+/* Judul */
+h2 {
+    color: #1e293b;
+}
+
+/* Card */
+.card {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.card-header {
+    border-bottom: 1px solid #eeeeee;
+}
+
+/* Tabel */
+.table {
+    margin-bottom: 0;
+}
+
+.table thead th {
+    background-color: #f1f5f9;
+    color: #334155;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.table td {
+    font-size: 14px;
+}
+
+/* Tombol */
+.btn {
+    border-radius: 7px;
+    padding: 9px 16px;
+}
+
+/* Input */
+.form-control,
+.form-select {
+    border-radius: 7px;
+    padding: 10px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+/* Badge */
+.badge {
+    padding: 7px 10px;
+    border-radius: 6px;
+}
+
+/* Footer */
+footer {
+    font-size: 13px;
+}
+
+/* Tampilan HP */
+@media (max-width: 768px) {
+    .navbar-nav {
+        margin-top: 10px;
+    }
+
+    .nav-link {
+        margin-left: 0;
+    }
+
+    h2 {
+        font-size: 23px;
+    }
+}
